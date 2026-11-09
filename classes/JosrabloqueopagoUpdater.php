@@ -79,10 +79,11 @@ class JosrabloqueopagoUpdater
 
     /**
      * Pregunta al servidor por la última versión y guarda la respuesta.
+     * Con $force el servidor lee GitHub en ese momento (comprobación a mano).
      *
      * @return array|string datos recibidos, o el motivo del fallo
      */
-    public function check($timeout = 10)
+    public function check($timeout = 10, $force = false)
     {
         if (!$this->isConfigured()) {
             return 'El servidor de actualizaciones no está configurado en este módulo.';
@@ -99,6 +100,7 @@ class JosrabloqueopagoUpdater
             'shop_url' => $shopUrl,
             'ps_version' => _PS_VERSION_,
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.' . PHP_RELEASE_VERSION,
+            'force' => $force ? '1' : '0',
         ), $timeout);
 
         if (!is_array($response)) {
@@ -167,7 +169,7 @@ class JosrabloqueopagoUpdater
         }
 
         if (Tools::isSubmit('josraupd_check')) {
-            $result = $this->check();
+            $result = $this->check(10, true);
             if (is_array($result)) {
                 $html .= $result['update_available']
                     ? $this->module->displayWarning(sprintf('Hay una versión nueva: %s.', $result['latest']))
@@ -257,7 +259,7 @@ class JosrabloqueopagoUpdater
         }
 
         // Enlace de descarga recién firmado
-        $info = $this->check(15);
+        $info = $this->check(15, true);
         if (!is_array($info)) {
             return $info;
         }
