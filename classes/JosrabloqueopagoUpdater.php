@@ -25,10 +25,10 @@ if (!defined('_PS_VERSION_')) {
 class JosrabloqueopagoUpdater
 {
     /** URL del servidor de actualizaciones, con barra final (Ajustes del panel) */
-    const SERVER_URL = '';
+    const SERVER_URL = 'https://actualizaciones.donxarope.com/';
 
     /** Clave de API del servidor de actualizaciones (Ajustes del panel) */
-    const API_KEY = '';
+    const API_KEY = 'a04b4dcf6c807ca24c3a5083b7f855fed91476c0';
 
     /** Segundos entre avisos automáticos */
     const CHECK_EVERY = 86400;
