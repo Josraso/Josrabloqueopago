@@ -42,7 +42,7 @@ class Josrabloqueopago extends Module
     {
         $this->name = 'josrabloqueopago';
         $this->tab = 'front_office_features';
-        $this->version = '1.3.3';
+        $this->version = '1.4.0';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -137,7 +137,6 @@ class Josrabloqueopago extends Module
             'actionObjectOrderHistoryAddAfter',
             'actionFrontControllerSetMedia',
             'displayPaymentTop',
-            'actionAdminControllerSetMedia',
         );
 
         // 1.7+: displayPaymentEU se ejecuta justo antes que paymentOptions
@@ -150,7 +149,8 @@ class Josrabloqueopago extends Module
             $hooks[] = 'actionPresentPaymentOptions';
         }
 
-        return $hooks;
+        // Actualizaciones: aviso diario y, en 8.1+, pestaña nativa "Actualizaciones"
+        return array_merge($hooks, $this->getUpdater()->getHooks());
     }
 
     /**
@@ -704,7 +704,7 @@ class Josrabloqueopago extends Module
     /* Actualizaciones                                                     */
     /* ------------------------------------------------------------------ */
 
-    protected function getUpdater()
+    public function getUpdater()
     {
         return new JosrabloqueopagoUpdater($this);
     }
@@ -715,6 +715,14 @@ class Josrabloqueopago extends Module
     public function hookActionAdminControllerSetMedia($params)
     {
         $this->getUpdater()->maybePing();
+    }
+
+    /**
+     * PS 8.1+: la versión nueva aparece en Módulos > Gestor de módulos > Actualizaciones.
+     */
+    public function hookActionListModules($params)
+    {
+        return $this->getUpdater()->getNativeModuleList();
     }
 
     public function getContent()

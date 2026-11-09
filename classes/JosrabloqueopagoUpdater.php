@@ -8,10 +8,18 @@
  * - En la configuración del módulo muestra si hay versión nueva y permite
  *   actualizar desde la propia tienda, con copia de seguridad previa y
  *   ejecución de los scripts upgrade/.
+ * - En PrestaShop 8.1 o superior, la versión nueva aparece además en la pestaña
+ *   nativa "Actualizaciones" del gestor de módulos (hook actionListModules).
  *
- * Para usarlo en otro módulo: copia este archivo a classes/, cambia el nombre
- * de la clase (NombremoduloUpdater, para que no choque con la de otros módulos)
- * y pon SERVER_URL y API_KEY.
+ * Para usarlo en otro módulo:
+ * 1. Copia este archivo a classes/ y cambia el nombre de la clase
+ *    (NombremoduloUpdater, para que no choque con la de otros módulos).
+ * 2. En el módulo: require_once de este archivo, registrar getHooks() al instalar
+ *    y añadir estos tres métodos:
+ *      hookActionAdminControllerSetMedia() -> $updater->maybePing()
+ *      hookActionListModules()             -> return $updater->getNativeModuleList()
+ *      getContent(): $updater->processRequest() al principio y $updater->renderPanel()
+ * 3. Un script upgrade/upgrade-X.php que llame a $updater->registerHooks().
  *
  * Compatible con PrestaShop 1.6 a 9 y PHP 5.6 a 8.x.
  *
@@ -48,6 +56,59 @@ class JosrabloqueopagoUpdater
     public function isConfigured()
     {
         return trim(self::SERVER_URL) !== '' && trim(self::API_KEY) !== '';
+    }
+
+    /**
+     * Hooks que necesita el actualizador en esta versión de PrestaShop.
+     * actionListModules solo desde 8.1: en 8.0 el gestor no usa download_url
+     * y mostraría un botón "Actualizar" que no descarga nada.
+     */
+    public function getHooks()
+    {
+        $hooks = array('actionAdminControllerSetMedia');
+        if (version_compare(_PS_VERSION_, '8.1.0', '>=')) {
+            $hooks[] = 'actionListModules';
+        }
+
+        return $hooks;
+    }
+
+    /**
+     * Registra los hooks que falten (instalación, upgrade y autorreparación).
+     */
+    public function registerHooks()
+    {
+        $ok = true;
+        foreach ($this->getHooks() as $hook) {
+            if (!$this->module->isRegisteredInHook($hook)) {
+                $ok = $this->module->registerHook($hook) && $ok;
+            }
+        }
+
+        return $ok;
+    }
+
+    /**
+     * Respuesta para actionListModules (8.1+): la versión nueva y su descarga,
+     * para que salga en la pestaña "Actualizaciones" del gestor de módulos.
+     * Usa lo guardado en el último aviso: no llama al servidor.
+     */
+    public function getNativeModuleList()
+    {
+        if (!$this->isConfigured()) {
+            return array();
+        }
+
+        $info = $this->getInfo();
+        if (empty($info['update_available']) || empty($info['latest']) || empty($info['download_url'])) {
+            return array();
+        }
+
+        return array(array(
+            'name' => $this->module->name,
+            'version_available' => $info['latest'],
+            'download_url' => $info['download_url'],
+        ));
     }
 
     /* ------------------------------------------------------------------ */
@@ -153,6 +214,9 @@ class JosrabloqueopagoUpdater
     public function processRequest()
     {
         $html = '';
+
+        // Autorreparación: hooks del actualizador (por si el módulo se subió por FTP)
+        $this->registerHooks();
 
         if (Tools::getValue('josraupd_done')) {
             $html .= $this->module->displayConfirmation(sprintf('Módulo actualizado a la versión %s.', $this->module->version));
