@@ -18,6 +18,8 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+require_once dirname(__FILE__) . '/classes/JosrabloqueopagoUpdater.php';
+
 class Josrabloqueopago extends Module
 {
     const TABLE = 'josrabloqueopago';
@@ -40,7 +42,7 @@ class Josrabloqueopago extends Module
     {
         $this->name = 'josrabloqueopago';
         $this->tab = 'front_office_features';
-        $this->version = '1.2.1';
+        $this->version = '1.3.0';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -95,7 +97,7 @@ class Josrabloqueopago extends Module
     {
         Db::getInstance()->execute('DROP TABLE IF EXISTS `' . _DB_PREFIX_ . self::TABLE . '`');
 
-        foreach (array('JOSRABP_ENABLED', 'JOSRABP_MODULE', 'JOSRABP_ALL', 'JOSRABP_STATES', 'JOSRABP_DUR_VALUE', 'JOSRABP_DUR_UNIT', 'JOSRABP_MESSAGE') as $key) {
+        foreach (array('JOSRABP_ENABLED', 'JOSRABP_MODULE', 'JOSRABP_ALL', 'JOSRABP_STATES', 'JOSRABP_DUR_VALUE', 'JOSRABP_DUR_UNIT', 'JOSRABP_MESSAGE', 'JOSRABLOQUEOPAGO_UPD_TS', 'JOSRABLOQUEOPAGO_UPD_INFO') as $key) {
             Configuration::deleteByName($key);
         }
 
@@ -135,6 +137,7 @@ class Josrabloqueopago extends Module
             'actionObjectOrderHistoryAddAfter',
             'actionFrontControllerSetMedia',
             'displayPaymentTop',
+            'actionAdminControllerSetMedia',
         );
 
         // 1.7+: displayPaymentEU se ejecuta justo antes que paymentOptions
@@ -697,11 +700,29 @@ class Josrabloqueopago extends Module
     /* Configuración                                                       */
     /* ------------------------------------------------------------------ */
 
+    /* ------------------------------------------------------------------ */
+    /* Actualizaciones                                                     */
+    /* ------------------------------------------------------------------ */
+
+    protected function getUpdater()
+    {
+        return new JosrabloqueopagoUpdater($this);
+    }
+
+    /**
+     * Aviso diario al servidor de actualizaciones (solo en el back-office).
+     */
+    public function hookActionAdminControllerSetMedia($params)
+    {
+        $this->getUpdater()->maybePing();
+    }
+
     public function getContent()
     {
         $this->selfRepair();
 
-        $output = '';
+        $updater = $this->getUpdater();
+        $output = $updater->processRequest();
         $table = self::TABLE;
         $baseUrl = $this->getConfigUrl();
 
@@ -741,11 +762,20 @@ class Josrabloqueopago extends Module
                 break;
         }
 
+        $updateInfo = $updater->getInfo();
+        $updatePanel = $updater->renderPanel();
+
         $output .= $this->renderWarnings();
+        if (!empty($updateInfo['update_available'])) {
+            $output .= $updatePanel;
+        }
         $output .= $this->renderHelp();
         $output .= $this->renderConfigForm();
         $output .= $this->renderBlockList();
         $output .= $this->renderPurgeForm();
+        if (empty($updateInfo['update_available'])) {
+            $output .= $updatePanel;
+        }
 
         return $output;
     }

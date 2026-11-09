@@ -12,3 +12,11 @@ Módulo PrestaShop (1.6, 1.7, 8 y 9.2) que oculta uno o varios métodos de pago 
 Descarga el zip de la release, súbelo en Módulos > Subir un módulo y configura los estados de "denegado" (con Aplazame: "A la espera del pago de Aplazame" y "Cancelado").
 
 Autor: josra
+
+## Actualizaciones y registro de instalaciones
+
+El módulo puede avisar a un servidor de actualizaciones propio (josra) para que su autor sepa en qué tiendas está instalado y para ofrecer versiones nuevas.
+
+- Se activa al poner `SERVER_URL` y `API_KEY` en `classes/JosrabloqueopagoUpdater.php`. Si están vacíos, el módulo no se conecta a nada.
+- Como mucho **una vez al día**, cuando un empleado entra en el back-office, envía solo: nombre y versión del módulo, dominio y carpeta de la tienda, URL de la tienda y versiones de PrestaShop y PHP. **Ningún dato de clientes ni de pedidos.**
+- Si hay una versión nueva, se avisa en la configuración del módulo con un botón **Actualizar ahora**. Antes de actualizar se guarda una copia del módulo en `var/cache/.../josraupd/` (`cache/josraupd/` en 1.6) y, tras actualizar, se ejecutan los scripts `upgrade/` pendientes.
