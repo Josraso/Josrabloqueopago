@@ -232,7 +232,12 @@ class JosrabloqueopagoUpdater
 
     protected function configUrl()
     {
-        return AdminController::$currentIndex . '&configure=' . $this->module->name
+        // URL completa: en PS 8/9 una relativa o AdminController::$currentIndex da 404
+        // porque la configuración se abre por ruta Symfony
+        $adminDir = defined('_PS_ADMIN_DIR_') ? basename(_PS_ADMIN_DIR_) : '';
+
+        return Tools::getShopDomainSsl(true) . __PS_BASE_URI__ . ($adminDir !== '' ? $adminDir . '/' : '')
+            . 'index.php?controller=AdminModules&configure=' . $this->module->name
             . '&token=' . Tools::getAdminTokenLite('AdminModules');
     }
 

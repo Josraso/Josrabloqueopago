@@ -42,7 +42,7 @@ class Josrabloqueopago extends Module
     {
         $this->name = 'josrabloqueopago';
         $this->tab = 'front_office_features';
-        $this->version = '1.3.1';
+        $this->version = '1.3.2';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -780,9 +780,27 @@ class Josrabloqueopago extends Module
         return $output;
     }
 
+    /**
+     * URL completa de la configuración del módulo en el back-office.
+     *
+     * En PS 8/9 la configuración se abre por ruta Symfony
+     * (…/index.php/improve/modules/manage/action/configure/<módulo>), así que una
+     * dirección relativa o AdminController::$currentIndex acaba en
+     * …/configure/index.php y da 404. Por eso siempre URL completa:
+     * dominio + __PS_BASE_URI__ + carpeta admin + index.php?controller=AdminModules.
+     */
+    public function getAdminModuleUrl($withToken = true)
+    {
+        $adminDir = defined('_PS_ADMIN_DIR_') ? basename(_PS_ADMIN_DIR_) : '';
+        $url = Tools::getShopDomainSsl(true) . __PS_BASE_URI__ . ($adminDir !== '' ? $adminDir . '/' : '')
+            . 'index.php?controller=AdminModules&configure=' . $this->name;
+
+        return $withToken ? $url . '&token=' . Tools::getAdminTokenLite('AdminModules') : $url;
+    }
+
     protected function getConfigUrl()
     {
-        return AdminController::$currentIndex . '&configure=' . $this->name . '&token=' . Tools::getAdminTokenLite('AdminModules');
+        return $this->getAdminModuleUrl(true);
     }
 
     protected function processConfig()
@@ -1017,7 +1035,7 @@ class Josrabloqueopago extends Module
         $helper->show_toolbar = false;
         $helper->table = $this->name;
         $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
+        $helper->currentIndex = $this->getAdminModuleUrl(false);
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
         $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
         $helper->submit_action = 'submitJosrabpConfig';
@@ -1131,7 +1149,7 @@ class Josrabloqueopago extends Module
         $helper->table = $table;
         $helper->title = $this->l('Clientes bloqueados') . ' (' . count($list) . ')';
         $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
+        $helper->currentIndex = $this->getAdminModuleUrl(false);
         $helper->listTotal = count($list);
 
         $intro = '<div class="alert alert-info">'
@@ -1164,7 +1182,7 @@ class Josrabloqueopago extends Module
         $helper->show_toolbar = false;
         $helper->table = $this->name . '_purge';
         $helper->token = Tools::getAdminTokenLite('AdminModules');
-        $helper->currentIndex = AdminController::$currentIndex . '&configure=' . $this->name;
+        $helper->currentIndex = $this->getAdminModuleUrl(false);
         $helper->submit_action = 'submitJosrabpPurge';
         $helper->tpl_vars = array(
             'fields_value' => array(),
