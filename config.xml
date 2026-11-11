@@ -2,7 +2,7 @@
 <module>
     <name>josrabloqueopago</name>
     <displayName><![CDATA[Bloqueo de financiación denegada]]></displayName>
-    <version><![CDATA[1.4.2]]></version>
+    <version><![CDATA[1.4.3]]></version>
     <description><![CDATA[Si a un cliente le deniegan la financiación (Aplazame u otro), le oculta ese método de pago durante el tiempo que configures y le avisa en el checkout para que use otro.]]></description>
     <author><![CDATA[josra]]></author>
     <tab><![CDATA[front_office_features]]></tab>

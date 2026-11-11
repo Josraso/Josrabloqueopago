@@ -42,7 +42,7 @@ class Josrabloqueopago extends Module
     {
         $this->name = 'josrabloqueopago';
         $this->tab = 'front_office_features';
-        $this->version = '1.4.2';
+        $this->version = '1.4.3';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
