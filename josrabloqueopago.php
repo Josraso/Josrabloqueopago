@@ -42,7 +42,7 @@ class Josrabloqueopago extends Module
     {
         $this->name = 'josrabloqueopago';
         $this->tab = 'front_office_features';
-        $this->version = '1.4.3';
+        $this->version = '1.4.4';
         $this->author = 'josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -100,7 +100,7 @@ class Josrabloqueopago extends Module
 
         Db::getInstance()->execute('DROP TABLE IF EXISTS `' . _DB_PREFIX_ . self::TABLE . '`');
 
-        foreach (array('JOSRABP_ENABLED', 'JOSRABP_MODULE', 'JOSRABP_ALL', 'JOSRABP_STATES', 'JOSRABP_DUR_VALUE', 'JOSRABP_DUR_UNIT', 'JOSRABP_MESSAGE', 'JOSRABLOQUEOPAGO_UPD_TS', 'JOSRABLOQUEOPAGO_UPD_INFO') as $key) {
+        foreach (array('JOSRABP_ENABLED', 'JOSRABP_MODULE', 'JOSRABP_ALL', 'JOSRABP_STATES', 'JOSRABP_DUR_VALUE', 'JOSRABP_DUR_UNIT', 'JOSRABP_MESSAGE', 'JOSRABLOQUEOPAGO_UPD_TS', 'JOSRABLOQUEOPAGO_UPD_INFO', 'JOSRABLOQUEOPAGO_UPD_SU', 'JOSRABLOQUEOPAGO_UPD_LT') as $key) {
             Configuration::deleteByName($key);
         }
 
